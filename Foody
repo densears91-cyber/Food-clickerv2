@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Food Frenzy Lab+</title>
+<style>
+body {
+  background:#1e1e1e;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+
+#food {
+  font-size:80px;
+  cursor:pointer;
+}
+
+button {
+  font-size:16px;
+  padding:8px;
+  margin:5px;
+}
+
+.bar {
+  width:80%;
+  height:20px;
+  background:#444;
+  margin:10px auto;
+  position:relative;
+}
+
+.fill {
+  height:100%;
+  width:0%;
+  background:lime;
+}
+
+#rhythmMarker {
+  width:10px;
+  height:100%;
+  background:red;
+  position:absolute;
+  left:0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🍕 Food Frenzy Lab+</h1>
+
+<p>Points: <span id="points">0</span></p>
+<p>Click Power: <span id="power">1</span></p>
+
+<div id="food">🍔</div>
+
+<h3>🎵 Rhythm Multiplier</h3>
+<div class="bar">
+  <div id="rhythmMarker"></div>
+</div>
+
+<h3>🔥 Frenzy Charge</h3>
+<div class="bar">
+  <div id="frenzyFill" class="fill"></div>
+</div>
+
+<button id="frenzyBtn" onclick="activateFrenzy()" disabled>🔥 Frenzy</button>
+
+<h3>🛠️ Upgrades</h3>
+<button onclick="buyUpgrade()">Upgrade Click (+1)</button>
+<p id="message"></p>
+
+<script>
+let points = 0;
+let clickPower = 1;
+let upgradeCost = 50;
+
+let frenzyCharge = 0;
+let frenzyActive = false;
+let frenzyCooldown = false;
+
+let rhythmPos = 0;
+let rhythmDir = 1;
+
+// UI
+function updateUI(){
+  points >= 0 && (document.getElementById("points").textContent = points);
+  document.getElementById("power").textContent = clickPower;
+  document.getElementById("frenzyFill").style.width = frenzyCharge + "%";
+}
+
+// Rhythm movement
+setInterval(() => {
+  rhythmPos += rhythmDir * 2;
+  if (rhythmPos > 100 || rhythmPos < 0) rhythmDir *= -1;
+  document.getElementById("rhythmMarker").style.left = rhythmPos + "%";
+}, 30);
+
+// Clicking food
+document.getElementById("food").onclick = () => {
+  let multiplier = 1;
+
+  // Green zone = skill timing
+  if (rhythmPos > 40 && rhythmPos < 60) {
+    multiplier = 3;
+    document.getElementById("message").textContent = "🎯 Perfect Rhythm! x3";
+  } else {
+    document.getElementById("message").textContent = "";
+  }
+
+  if (frenzyActive) multiplier *= 2;
+
+  points += clickPower * multiplier;
+
+  // Charge frenzy
+  if (!frenzyCooldown) {
+    frenzyCharge = Math.min(100, frenzyCharge + 2);
+    if (frenzyCharge === 100)
+      document.getElementById("frenzyBtn").disabled = false;
+  }
+
+  updateUI();
+};
+
+// Frenzy mode
+function activateFrenzy(){
+  if (frenzyCooldown) return;
+
+  frenzyActive = true;
+  frenzyCooldown = true;
+  frenzyCharge = 0;
+  document.getElementById("frenzyBtn").disabled = true;
+  document.getElementById("message").textContent = "🔥 FRENZY ACTIVE!";
+
+  setTimeout(() => {
+    frenzyActive = false;
+    document.getElementById("message").textContent = "⏳ Frenzy Cooling Down...";
+  }, 5000);
+
+  setTimeout(() => {
+    frenzyCooldown = false;
+    document.getElementById("message").textContent = "🔥 Frenzy Ready";
+  }, 10000);
+}
+
+// Upgrade system
+function buyUpgrade(){
+  if (points >= upgradeCost){
+    points -= upgradeCost;
+    clickPower++;
+    upgradeCost = Math.floor(upgradeCost * 1.5);
+    document.getElementById("message").textContent =
+      "🛠️ Upgrade Bought! Next cost: " + upgradeCost;
+    updateUI();
+  } else {
+    document.getElementById("message").textContent =
+      "❌ Not enough points!";
+  }
+}
+</script>
+
+</body>
+</html>
